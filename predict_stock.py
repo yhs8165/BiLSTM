@@ -10,7 +10,7 @@ class Pred_stock_KOSPI():
 
     pred_stock_code = '005930'
     pred_chart_data = data_manager.pred_load_data(
-        os.path.join(settings.BASE_DIR, 'data\chart_data\{}.csv'.format(pred_stock_code)))
+        os.path.join(settings.BASE_DIR, 'data', 'chart_data', '{}.csv'.format(pred_stock_code)))
     pred_chart_data = pred_chart_data.drop(index=0, axis=0)
     pred_chart_data = pred_chart_data.loc[::-1].reset_index(drop=True)
     pred_chart_data = pred_chart_data.astype(float)
@@ -77,7 +77,7 @@ class Pred_stock_KOSPI():
         # 훈련된 모델 사용
         # yhs = tf.keras.models.load_model('C:/Users/user/DOCUME~1/카카오~1/Untitled/recently_pred_stock.h5')
         # yhs = tf.keras.models.load_model('C:/Users/user/DOCUME~1/카카오~1/Untitled/202110071545recently_pred_stock.h5')
-        yhs = tf.keras.models.load_model('C:/Users/user/DOCUME~1/카카오~1/Untitled/202110062116recently_pred_stock.h5')
+        yhs = tf.keras.models.load_model(os.path.join(settings.BASE_DIR, 'models', '005930', '202110062116recently_pred_stock.h5'))
         #print(test_x)
         #print(test_x.shape)
         yhs = yhs.predict(test_x)

@@ -51,7 +51,11 @@ pip3 install -r requirements.txt
 ```
 The code was run with Python 3.6, TensorFlow-GPU 1.14.0 and Keras 2.2.4.
 
-Paths are hard-coded. Before running, change `D:/pythonProject` in `settings.py` and `predict.py`, and the model path in `predict_stock.py`, to your local paths.
+TensorFlow 1.14 is built for CUDA 10.0 and does not run on RTX 30-series GPUs. On such machines, hide the GPU and run on the CPU:
+```shell
+CUDA_VISIBLE_DEVICES=-1 python main.py          # Linux / Git Bash
+$env:CUDA_VISIBLE_DEVICES="-1"; python main.py  # Windows PowerShell
+```
 
 ## Data
 ```
@@ -68,11 +72,11 @@ The 5-minute data used to train the high-price prediction model is not included.
 ## Model zoo
 | File | Description |
 |------|-------------|
-| BiLSTM.h5 | Bi-LSTM high-price prediction model, loaded by `predict.py` |
-| bidirectional_batch14_epoch20.h5 | Another Bi-LSTM high-price prediction model |
-| models/005930/model_*.h5 | Policy networks for Samsung Electronics (July 2021) |
-
-The policy network that `main.py` loads by default (`model_20220408024535_500_epoch.h5`) and the model loaded by `predict_stock.py` are not included.
+| models/samsung_copy/model_20220408024535_500_epoch.h5 | Policy network of the proposed High Price model (500 epochs), loaded by `main.py` |
+| models/005930/BiLSTM.h5 | Bi-LSTM high-price prediction model, loaded by `predict.py` |
+| models/005930/bidirectional_batch14_epoch20.h5 | Another Bi-LSTM high-price prediction model |
+| models/005930/202110062116recently_pred_stock.h5 | LSTM model loaded by `predict_stock.py` |
+| models/005930/model_*.h5 | Earlier policy networks (July 2021) |
 
 ## Usage
 * **High-price prediction**
@@ -80,19 +84,22 @@ The policy network that `main.py` loads by default (`model_20220408024535_500_ep
 ```shell
 python predict.py
 ```
-The training code (stacked Bi-LSTM with softsign, Adam and MSE) is kept in `predict.py` as comments; the default run loads `BiLSTM.h5` and predicts the next-day high price.
+The training code (stacked Bi-LSTM with softsign, Adam and MSE) is kept in `predict.py` as comments; the default run loads `models/005930/BiLSTM.h5` and predicts the next-day high price.
 
-* **Automatic trading**
+* **Automatic trading (High Price model)**
 
 ```shell
 python main.py
 ```
-`main.py` trains with `policy_learner.fit(...)` and tests with `policy_learner.trade(...)`. Set the stock code, date range and the model file at the top of `main.py`.
+`main.py` trades Samsung Electronics over 2019 with the pretrained policy network, using the predicted high price as an input feature and in the reward.
+The log ends with `Max PV: \12,558,020`, a maximum return of 25.58%, which is the 2019 High Price value in the results table. It takes 10–20 minutes on a CPU.
 
-Settings in `main.py`:
+To train instead, uncomment `policy_learner.fit(...)` in `main.py`. Settings in `main.py`:
 
 | Setting | Value |
 |---------|-------|
+| Stock | samsung_copy (Samsung Electronics) |
+| Test period | 2019-01-01 to 2019-12-31 |
 | Initial balance | 10,000,000 |
 | Learning rate | 0.001 |
 | Start epsilon | 0.5 |
@@ -100,19 +107,23 @@ Settings in `main.py`:
 | Training epochs | 500 |
 | Trading unit | 1–5 |
 
+Logs are written to `logs/`.
+
 ## Code structure
 | File | Role |
 |------|------|
+| main.py | Entry point of the High Price model (training and trading) |
+| data_manager2.py | Data loading and features for `main.py`, including the predicted high price |
 | predict.py | Bi-LSTM high-price prediction |
-| predict_stock.py | Next-day high price fed to the trading agent |
-| RSI.py | RSI indicator |
-| main.py | Entry point for training and trading |
 | policy_learner.py | Reinforcement learning loop (policy gradient) |
 | policy_network.py | Bi-LSTM policy network |
 | agent.py | Agent: buy / sell / hold, immediate and delayed rewards |
 | environment.py | Trading environment |
-| data_manager.py | Data loading and feature construction |
 | visualizer.py | Training and trading plots |
+| settings.py | Base directory and locale |
+| predict_stock.py | LSTM next-day high-price prediction (not used by `main.py`) |
+| RSI.py | RSI indicator |
+| main_copy.py, data_manager.py | Earlier version of the entry point and features |
 
 ## Citation
 

@@ -5,10 +5,8 @@ import time
 
 # 경로 설정
 
-#BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# C:\Users\user\PycharmProjects\pythonProject
-os.chdir('D:/pythonProject')
-BASE_DIR = os.path.dirname(os.path.abspath('D:/pythonProject/settings.py'))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
 
 
 # 로케일 설정

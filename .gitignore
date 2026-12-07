@@ -1,5 +1,7 @@
-logs/
+logs/*
+!logs/.gitkeep
 output/
+epoch_summary/
 .idea/
 __pycache__/
 *.pyc

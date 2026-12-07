@@ -1,3 +1,5 @@
+import os
+import settings
 from keras import Sequential
 import tensorflow as tf
 from keras.layers import Dense, LSTM, Dropout, Bidirectional
@@ -14,7 +16,7 @@ class Predict:
         self.stock_code = stock_code
         self.window_size = 79
         self.data_size = 5
-        self.raw_df = pd.read_csv('D:/pythonProject/data/chart_data/%s.csv' % (self.stock_code))
+        self.raw_df = pd.read_csv(os.path.join(settings.BASE_DIR, 'data', 'chart_data', '%s.csv' % (self.stock_code)))
         self.raw_df = self.raw_df.loc[::-1].reset_index(drop=True)
 
     def MinMaxScaler(self, data):
@@ -178,7 +180,7 @@ class Predict:
         # model_hisotry = model.fit(train_x, train_y, epochs=10, batch_size=32)
 
         #model.save('BiLSTM.h5')
-        new_model = tf.keras.models.load_model('D:/pythonProject/models/005930/BiLSTM.h5', custom_objects={'R2squre' : R2squre, 'RMSE_F' : RMSE_F})
+        new_model = tf.keras.models.load_model(os.path.join(settings.BASE_DIR, 'models', '005930', 'BiLSTM.h5'), custom_objects={'R2squre' : R2squre, 'RMSE_F' : RMSE_F})
         # model = tf.keras.models.load_model('D:/pythonProject/models/005930/bidirectional_batch14_epoch20.h5')
 
 
